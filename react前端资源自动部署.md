@@ -98,8 +98,15 @@ jobs:
             docker run -d --name react -p 8080:80 react:latest
           EOF
 
+```
 
 
+
+## 验证 
+只有在main分支push的时候，才会自动构建镜像，通过 SSH登录到目标服务器，并使用新构建的镜像运行容器。   
+![image](https://github.com/user-attachments/assets/59ec22fa-432a-4752-8082-c36f232a68d2)  
+访问  
+![image](https://github.com/user-attachments/assets/326396cb-0e71-4953-9036-c968eb9dbb11)
 
 
 
