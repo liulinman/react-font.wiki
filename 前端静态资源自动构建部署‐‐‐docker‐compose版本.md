@@ -6,7 +6,12 @@
 ```sudo chmod +x /usr/local/bin/docker-compose```  
 
 * 验证安装
-```docker-compose --version```  
+```docker-compose --version```    
+
+![image](https://github.com/user-attachments/assets/a6530072-eacf-44aa-9d0e-818efed9deeb)  
+
+## 2、
+
 
 
 
