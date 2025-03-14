@@ -10,7 +10,76 @@
 
 ![image](https://github.com/user-attachments/assets/a6530072-eacf-44aa-9d0e-818efed9deeb)  
 
-## 2、
+## 2、编写docker-compose.yml文件
+![image](https://github.com/user-attachments/assets/3923a57e-bfc0-4979-ba7c-81878eca89ba)  
+
+## 3、编写Action中的yml文件
+```
+name: Deploy Docker to Server
+
+on:
+  push:
+    branches:
+      - yifeng/docker-compose
+
+jobs:
+  build_and_deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      # Checkout 代码
+      - name: Checkout code
+        uses: actions/checkout@v2
+
+      # 设置 Docker 构建环境
+      - name: Set up Docker Buildx
+        uses:
+          docker/setup-buildx-action@v2
+
+          # 安装 Docker Compose
+      - name: Install Docker Compose
+        run: |
+          sudo curl -L "https://github.com/docker/compose/releases/latest/download/docker-compose-$(uname -s)-$(uname -m)" -o /usr/local/bin/docker-compose
+          sudo chmod +x /usr/local/bin/docker-compose
+
+      # 构建 Docker 镜像
+      - name: Build Docker Image
+        run: |
+          docker-compose -f docker-compose.yml build frontend
+
+      # 将镜像保存为文件
+      - name: Save Docker Image
+        run: |
+          docker tag frontend frontend:latest
+          docker save -o frontend.tar frontend:latest
+
+      # 设置 SSH 密钥，用于 SSH 连接到服务器
+      - name: Set up SSH
+        uses: webfactory/ssh-agent@v0.5.3
+        with:
+          ssh-private-key: ${{ secrets.SERVER }}
+
+      # 将镜像文件传输到远程服务器
+      - name: Transfer Docker Image to Server
+        run: |
+          scp -o StrictHostKeyChecking=no frontend.tar root@47.108.140.63:/root
+
+      # 连接到服务器并部署 Docker 镜像
+      - name: Deploy Docker Image to Server
+        run: |
+          ssh -T -o StrictHostKeyChecking=no root@47.108.140.63 << 'EOF'
+            # 停止并删除当前正在运行的容器
+            docker stop frontend || true
+            docker rm frontend || true
+
+            # 加载传输的 Docker 镜像
+            docker load -i /root/frontend.tar
+
+            # 运行新的容器
+            docker run -d --name frontend -p 8081:80 frontend:latest
+          EOF
+```
+
 
 
 
